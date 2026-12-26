@@ -1,0 +1,87 @@
+@if (missing()) {
+  <app-not-found />
+} @else {
+  <main class="page">
+    <p>
+      <a [routerLink]="['/', i18n.lang()]">{{ i18n.t().backToSearch }}</a>
+    </p>
+    @if (shop(); as shop) {
+      <h1 class="shop-sign">{{ i18n.pick(shop, 'name') }}</h1>
+      @if (shop.is_sample) {
+        <p class="sample-banner">{{ i18n.t().sampleNote }}</p>
+      }
+      <p class="meta">
+        <span>{{ i18n.pick(shop, 'address') }}, {{ i18n.pick(shop, 'area') }}</span>
+        <app-open-badge [open]="shop.is_open" />
+      </p>
+      <p class="shop-links">
+        <a [href]="directions()" target="_blank" rel="noopener">{{ i18n.t().directions }}</a>
+        @if (shop.phone) {
+          <a [href]="'tel:' + shop.phone" dir="ltr">{{ shop.phone }}</a>
+        }
+        @if (shop.website) {
+          <a [href]="shop.website" target="_blank" rel="noopener nofollow">{{
+            i18n.t().website
+          }}</a>
+        }
+      </p>
+
+      <div class="shop-body">
+        <div>
+          @for (section of sections(); track section.name) {
+            <section>
+              <h2>{{ section.name }}</h2>
+              <ul class="prices">
+                @for (item of section.items; track item.id) {
+                  <li>
+                    <span class="item-name">{{ i18n.pick(item, 'name') }}</span>
+                    <span class="price">{{ i18n.price(item.price, item.currency) }}</span>
+                    <span class="checked">
+                      {{ i18n.t().checked }} {{ i18n.date(item.price_checked_at) }}
+                      @if (item.source_url) {
+                        <a [href]="item.source_url" target="_blank" rel="noopener nofollow">{{
+                          i18n.t().source
+                        }}</a>
+                      }
+                      <button type="button" class="link" (click)="dialog().show(item)">
+                        {{ i18n.t().reportPrice }}
+                      </button>
+                    </span>
+                  </li>
+                }
+              </ul>
+            </section>
+          } @empty {
+            <p class="notice">{{ i18n.t().noItems }}</p>
+          }
+          <app-ad-slot position="shop" />
+        </div>
+
+        <aside>
+          <app-map [pins]="pins()" />
+          @if (shop.hours.length) {
+            <h2>{{ i18n.t().hours }}</h2>
+            <dl class="hours">
+              @for (hour of shop.hours; track $index) {
+                <div>
+                  <dt>{{ i18n.weekday(hour.day) }}</dt>
+                  <dd dir="ltr">{{ hour.opens_at }} – {{ hour.closes_at }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        </aside>
+      </div>
+    } @else if (resource.error()) {
+      <div class="notice" role="alert">
+        <p>{{ i18n.t().loadFailed }}</p>
+        <button type="button" class="button" (click)="resource.reload()">
+          {{ i18n.t().retry }}
+        </button>
+      </div>
+    } @else {
+      <p role="status">{{ i18n.t().loading }}</p>
+    }
+  </main>
+}
+<app-report-dialog />

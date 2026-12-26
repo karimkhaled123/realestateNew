@@ -1,0 +1,7 @@
+{
+  "title": "Contact and shop owners",
+  "sections": [
+    {"heading": "Who runs {site}", "paragraphs": ["Name: {operator_name}", "Address: {operator_address}", "Email: {operator_email}", "Phone: {operator_phone}", "Commercial register number: {operator_register_number}", "Tax number: {operator_tax_number}"]},
+    {"heading": "Correct or remove your shop", "paragraphs": ["If you own or manage a shop listed here, use the form to correct its details or to ask us to remove it. When we remove a shop, we hide it and stop reading its prices."]}
+  ]
+}
