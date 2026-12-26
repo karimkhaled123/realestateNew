@@ -1,0 +1,11 @@
+{
+  "title": "How to use this information",
+  "sections": [
+    {"heading": "Prices can change", "paragraphs": ["{site} shows prices seen on the date written next to them. The shop decides its prices and may have changed them since. Please confirm the price with the shop before you order.", "We hide a price when nobody has checked it for {max_price_age_days} days."]},
+    {"heading": "Where prices come from", "paragraphs": ["Prices are entered by our team or read from pages a shop has published. When a price came from a web page, we link to it.", "Entries marked \"Sample\" are invented examples and are not real shops."]},
+    {"heading": "Identities are not checked", "paragraphs": ["We do not verify the identity of people who send reports or requests through this site. We review reports before changing a price."]},
+    {"heading": "Prices in two currencies", "paragraphs": ["To sort and filter, we convert Lebanese pounds to US dollars at a fixed rate that may differ from the shop's rate. The price we display is the one the shop used."]},
+    {"heading": "Opening hours and location", "paragraphs": ["\"Open now\" uses the hours we have on record and does not include holidays. Distances are straight lines on the map, not walking or driving routes."]},
+    {"heading": "Shop owners", "paragraphs": ["You can ask us to correct your entry or remove your shop with the form on the contact page. Shop names belong to their owners. {site} is independent and is not a partner of the shops it lists unless we say so."]}
+  ]
+}

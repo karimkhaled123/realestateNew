@@ -1,0 +1,95 @@
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Section</th>
+        <th>Price</th>
+        <th>Checked</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+        <tr>
+          <td>
+            {{ item.name_en }}
+            @if (!item.is_available) {
+              <span class="tag">Not sold now</span>
+            }
+          </td>
+          <td>{{ item.section_en }}</td>
+          <td>{{ i18n.price(item.price, item.currency) }}</td>
+          <td>{{ i18n.date(item.price_checked_at) }}</td>
+          <td>
+            <div class="row">
+              <button type="button" class="link" [disabled]="busy()" (click)="edit(item)">
+                Edit
+              </button>
+              <button type="button" class="link" [disabled]="busy()" (click)="stillRight(item)">
+                Checked today
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No items yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (editing(); as target) {
+  <form class="stack panel" [formGroup]="form" (ngSubmit)="save()">
+    <h3>{{ target === 'new' ? 'Add an item' : 'Edit item' }}</h3>
+    <div class="two">
+      <label><span>Name in English</span><input formControlName="name_en" maxlength="150" /></label>
+      <label
+        ><span>Name in Arabic</span><input formControlName="name_ar" maxlength="150" dir="rtl"
+      /></label>
+      <label
+        ><span>Section in English</span><input formControlName="section_en" maxlength="80"
+      /></label>
+      <label
+        ><span>Section in Arabic</span><input formControlName="section_ar" maxlength="80" dir="rtl"
+      /></label>
+      <label
+        ><span>Price</span><input type="number" step="any" min="0.01" formControlName="price"
+      /></label>
+      <label
+        ><span>Currency</span>
+        <select formControlName="currency">
+          <option value="USD">USD</option>
+          <option value="LBP">LBP</option>
+        </select></label
+      >
+      <label
+        ><span>Price checked on</span><input type="date" formControlName="price_checked_at"
+      /></label>
+      <label
+        ><span>Page where the price is published (optional)</span
+        ><input type="url" formControlName="source_url" maxlength="500" placeholder="https://"
+      /></label>
+    </div>
+    <label class="choice"
+      ><input type="checkbox" formControlName="is_available" /> The shop sells this now</label
+    >
+    <div class="row">
+      <button type="submit" class="button" [disabled]="busy()">Save item</button>
+      <button type="button" class="link" (click)="close()">Cancel</button>
+      @if (target !== 'new') {
+        <button type="button" class="link" [disabled]="busy()" (click)="remove(target)">
+          Delete item
+        </button>
+      }
+    </div>
+  </form>
+} @else {
+  <button type="button" class="button" (click)="add()">Add an item</button>
+}

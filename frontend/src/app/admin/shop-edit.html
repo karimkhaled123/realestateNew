@@ -1,0 +1,134 @@
+<main class="page">
+  <p><a routerLink="/admin/shops">Back to shops</a></p>
+  <h1>{{ isNew() ? 'Add a shop' : (shop()?.name_en ?? 'Shop') }}</h1>
+
+  @if (resource.error()) {
+    <p class="error" role="alert">This shop did not load. It may have been deleted.</p>
+  } @else if (isNew() || shop()) {
+    <form class="stack" [formGroup]="form" (ngSubmit)="save()">
+      <div class="two">
+        <label
+          ><span>Name in English</span><input formControlName="name_en" maxlength="120"
+        /></label>
+        <label
+          ><span>Name in Arabic</span><input formControlName="name_ar" maxlength="120" dir="rtl"
+        /></label>
+        <label
+          ><span>Area in English</span><input formControlName="area_en" maxlength="120"
+        /></label>
+        <label
+          ><span>Area in Arabic</span><input formControlName="area_ar" maxlength="120" dir="rtl"
+        /></label>
+        <label
+          ><span>Address in English</span><input formControlName="address_en" maxlength="255"
+        /></label>
+        <label
+          ><span>Address in Arabic</span
+          ><input formControlName="address_ar" maxlength="255" dir="rtl"
+        /></label>
+        <label
+          ><span>Kind of shop</span>
+          <select formControlName="category_id">
+            @for (category of list.hasValue() ? list.value().categories : []; track category.id) {
+              <option [ngValue]="category.id">{{ category.name_en }}</option>
+            }
+          </select></label
+        >
+        <label
+          ><span>Phone (optional)</span><input formControlName="phone" maxlength="30" type="tel"
+        /></label>
+        <label
+          ><span>Website (optional)</span
+          ><input formControlName="website" maxlength="500" type="url" placeholder="https://"
+        /></label>
+      </div>
+
+      <fieldset>
+        <legend>Location</legend>
+        <p class="muted">Click the map, or type the coordinates.</p>
+        <app-map [pins]="pins()" (mapClicked)="setPoint($event)" />
+        <div class="two">
+          <label
+            ><span>Latitude</span
+            ><input type="number" step="any" formControlName="lat" (change)="showPoint()"
+          /></label>
+          <label
+            ><span>Longitude</span
+            ><input type="number" step="any" formControlName="lng" (change)="showPoint()"
+          /></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Opening hours</legend>
+        <p class="muted">
+          For a shop that closes after midnight, enter the closing time as it is, such as 02:00.
+        </p>
+        <div formArrayName="hours" class="stack">
+          @for (hour of form.controls.hours.controls; track hour) {
+            <div class="row" [formGroupName]="$index">
+              <select formControlName="day" aria-label="Day">
+                @for (day of days; track day) {
+                  <option [ngValue]="day">{{ i18n.weekday(day) }}</option>
+                }
+              </select>
+              <input type="time" formControlName="opens_at" aria-label="Opens" />
+              <input type="time" formControlName="closes_at" aria-label="Closes" />
+              <button type="button" class="link" (click)="form.controls.hours.removeAt($index)">
+                Remove
+              </button>
+            </div>
+          }
+        </div>
+        <button type="button" class="link" (click)="addHours()">Add a day</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Visibility</legend>
+        <label class="choice"
+          ><input type="checkbox" formControlName="is_published" /> Show on the site</label
+        >
+        <label class="choice"
+          ><input type="checkbox" formControlName="is_sample" /> Sample, not a real shop (kept out
+          of Google)</label
+        >
+        <label class="choice"
+          ><input type="checkbox" formControlName="is_opted_out" /> Owner asked to be left out
+          (always hidden, prices never read)</label
+        >
+      </fieldset>
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      @if (saved()) {
+        <p role="status">Saved.</p>
+      }
+      <div class="row">
+        <button type="submit" class="button" [disabled]="busy()">Save shop</button>
+        @if (!isNew()) {
+          @if (confirmingDelete()) {
+            <span>Delete this shop and all its items?</span>
+            <button type="button" class="button danger" [disabled]="busy()" (click)="remove()">
+              Delete
+            </button>
+            <button type="button" class="link" (click)="confirmingDelete.set(false)">Keep</button>
+          } @else {
+            <button type="button" class="link" (click)="confirmingDelete.set(true)">
+              Delete shop
+            </button>
+          }
+        }
+      </div>
+    </form>
+
+    @if (shop(); as shop) {
+      <h2>Items and prices</h2>
+      <app-item-editor [shopId]="shop.id" [initial]="shop.items" />
+    } @else {
+      <p class="muted">Save the shop first, then add its items.</p>
+    }
+  } @else {
+    <p role="status">Loading…</p>
+  }
+</main>

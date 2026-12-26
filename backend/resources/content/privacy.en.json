@@ -1,0 +1,13 @@
+{
+  "title": "Privacy",
+  "sections": [
+    {"heading": "Who is responsible", "paragraphs": ["{site} is run by {operator_name}. You can reach us at {operator_email} about anything on this page."]},
+    {"heading": "No accounts and no tracking cookies", "paragraphs": ["You can search without an account. We do not set cookies for visitors. The only cookie on this site is used to keep site administrators signed in."]},
+    {"heading": "Your location", "paragraphs": ["We use your location only if you press \"Near me\" and your browser allows it. We round it to about 100 metres before it leaves your device, use it to work out distances, and do not save it in our database."]},
+    {"heading": "IP addresses", "paragraphs": ["To stop abuse, we count requests from each connection under a scrambled code, for up to one day. Our database does not hold your IP address. Our hosting provider's server logs record IP addresses for security for a limited time."]},
+    {"heading": "Reports and requests", "paragraphs": ["A price report contains only the item and the price you enter. A correction or removal request also contains the contact details and message you write. We encrypt those and delete them {owner_request_days} days after the request is handled."]},
+    {"heading": "Map", "paragraphs": ["Map pictures come from OpenStreetMap, whose servers receive your IP address and the area you are looking at when the map loads."]},
+    {"heading": "Advertising", "paragraphs": ["The site does not load any advertising today. Before we add ads we will update this page and ask for your consent where the law requires it."]},
+    {"heading": "Your choices", "paragraphs": ["You can ask what we hold about you, and ask us to correct or delete it, by writing to {operator_email}."]}
+  ]
+}

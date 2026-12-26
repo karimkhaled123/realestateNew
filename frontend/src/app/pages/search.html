@@ -1,0 +1,180 @@
+<main class="search-page">
+  <section class="search-top">
+    <h1>{{ i18n.t().tagline }}</h1>
+    <form
+      class="search-form"
+      role="search"
+      (submit)="$event.preventDefault(); update({ q: query.value.trim() || null })"
+    >
+      <input
+        #query
+        type="search"
+        name="q"
+        maxlength="100"
+        autocomplete="off"
+        enterkeyhint="search"
+        [value]="q() ?? ''"
+        [attr.aria-label]="i18n.t().searchLabel"
+        [placeholder]="i18n.t().searchPlaceholder"
+      />
+      <button class="button" type="submit">{{ i18n.t().search }}</button>
+    </form>
+
+    <div class="filters">
+      <button
+        type="button"
+        class="chip"
+        [class.is-on]="location()"
+        [disabled]="locating()"
+        (click)="locate()"
+      >
+        {{ location() ? i18n.t().usingLocation : i18n.t().nearMe }}
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [class.is-on]="open()"
+        [attr.aria-pressed]="!!open()"
+        (click)="update({ open: open() ? null : '1' })"
+      >
+        {{ i18n.t().openNow }}
+      </button>
+      <label>
+        <span>{{ i18n.t().distance }}</span>
+        <select #radiusBox (change)="update({ radius: radiusBox.value || null })">
+          <option value="">{{ i18n.t().anyDistance }}</option>
+          @for (km of radii; track km) {
+            <option [value]="km" [selected]="radius() === '' + km">{{ i18n.distance(km) }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>{{ i18n.t().maxPrice }}</span>
+        <select #maxBox (change)="update({ max: maxBox.value || null })">
+          <option value="">{{ i18n.t().anyPrice }}</option>
+          @for (price of prices; track price) {
+            <option [value]="price" [selected]="max() === '' + price">\${{ price }}</option>
+          }
+        </select>
+      </label>
+      @if ((site.config()?.categories?.length ?? 0) > 1) {
+        <label>
+          <span>{{ i18n.t().category }}</span>
+          <select #categoryBox (change)="update({ category: categoryBox.value || null })">
+            <option value="">{{ i18n.t().allCategories }}</option>
+            @for (option of site.config()?.categories; track option.slug) {
+              <option [value]="option.slug" [selected]="category() === option.slug">
+                {{ i18n.pick(option, 'name') }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+      <label>
+        <span>{{ i18n.t().sortBy }}</span>
+        <select #sortBox (change)="update({ sort: sortBox.value || null })">
+          <option value="">{{ i18n.t().sortDistance }}</option>
+          <option value="price" [selected]="sort() === 'price'">{{ i18n.t().sortPrice }}</option>
+        </select>
+      </label>
+    </div>
+    @if (!location()) {
+      <p class="muted" role="status">
+        {{ locationFailed() ? i18n.t().locationFailed : i18n.t().fromHamra }}
+      </p>
+    }
+  </section>
+
+  <div class="search-body">
+    <app-map
+      role="region"
+      [attr.aria-label]="i18n.t().map"
+      [pins]="pins()"
+      [selected]="selected()"
+      [me]="location()"
+      (pinSelected)="selectFromMap($event)"
+    />
+
+    <section
+      class="results"
+      [attr.aria-label]="i18n.t().results"
+      [attr.aria-busy]="firstPage.isLoading()"
+    >
+      @if (firstPage.error()) {
+        <div class="notice" role="alert">
+          <p>{{ i18n.t().loadFailed }}</p>
+          <button type="button" class="button" (click)="firstPage.reload()">
+            {{ i18n.t().retry }}
+          </button>
+        </div>
+      } @else if (shops(); as found) {
+        @if (hasSamples()) {
+          <p class="sample-banner">{{ i18n.t().sampleBanner }}</p>
+        }
+        @for (shop of found; track shop.slug) {
+          <article
+            class="result"
+            [id]="'shop-' + shop.slug"
+            [class.is-selected]="selected() === shop.slug"
+            (mouseenter)="selected.set(shop.slug)"
+          >
+            <h2>
+              <a
+                [routerLink]="['/', i18n.lang(), 'shops', shop.slug]"
+                (focus)="selected.set(shop.slug)"
+                >{{ i18n.pick(shop, 'name') }}</a
+              >
+              @if (shop.is_sample) {
+                <span class="tag">{{ i18n.t().sample }}</span>
+              }
+            </h2>
+            <p class="meta">
+              <span>{{ i18n.distance(shop.distance_km) }}</span>
+              <span>{{ i18n.pick(shop, 'area') }}</span>
+              <app-open-badge [open]="shop.is_open" />
+            </p>
+            <ul class="prices">
+              @for (item of shop.items; track item.id) {
+                <li>
+                  <span class="item-name">{{ i18n.pick(item, 'name') }}</span>
+                  <span class="price">{{ i18n.price(item.price, item.currency) }}</span>
+                  <span class="checked"
+                    >{{ i18n.t().checked }} {{ i18n.date(item.price_checked_at) }}</span
+                  >
+                </li>
+              }
+            </ul>
+            @if (shop.match_count > shop.items.length) {
+              <p class="muted">
+                +{{ shop.match_count - shop.items.length }} {{ i18n.t().moreItems }}
+              </p>
+            }
+          </article>
+        } @empty {
+          <div class="notice">
+            <p>
+              <strong>{{ i18n.t().noResults }}</strong>
+            </p>
+            <p>{{ i18n.t().noResultsHint }}</p>
+            @if (hasFilters()) {
+              <button type="button" class="button" (click)="clearFilters()">
+                {{ i18n.t().clearFilters }}
+              </button>
+            }
+          </div>
+        }
+        @if (moreFailed()) {
+          <p role="alert">{{ i18n.t().loadFailed }}</p>
+        }
+        @if (hasMore()) {
+          <button type="button" class="button" [disabled]="loadingMore()" (click)="loadMore()">
+            {{ loadingMore() ? i18n.t().loading : i18n.t().loadMore }}
+          </button>
+        }
+        <app-ad-slot position="results" />
+      } @else {
+        <p class="notice" role="status">{{ i18n.t().loading }}</p>
+      }
+    </section>
+  </div>
+</main>

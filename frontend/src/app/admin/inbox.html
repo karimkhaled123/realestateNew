@@ -1,0 +1,76 @@
+<main class="page">
+  <h1>Reports and requests</h1>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <h2>Price reports from visitors</h2>
+  <p class="muted">Senders are not verified. Check with the shop before you accept a report.</p>
+  @if (reports.hasValue()) {
+    @for (report of reports.value(); track report.id) {
+      <article class="panel">
+        <p>
+          <strong>{{ report.item.name_en }}</strong> at
+          <a [routerLink]="['/admin/shops', report.shop.id]">{{ report.shop.name_en }}</a>, reported
+          {{ i18n.date(report.created_at.slice(0, 10)) }}
+        </p>
+        <p>
+          We show {{ i18n.price(report.item.price, report.item.currency) }}.
+          @if (report.reason === 'not_available') {
+            The visitor says the shop no longer sells it.
+          } @else if (report.reported_price !== null && report.currency) {
+            The visitor saw {{ i18n.price(report.reported_price, report.currency) }}.
+          } @else {
+            The visitor says the price is wrong and gave no new price.
+          }
+        </p>
+        <div class="row">
+          @if (report.reason === 'not_available' || report.reported_price !== null) {
+            <button
+              type="button"
+              class="button"
+              [disabled]="busy()"
+              (click)="resolve(report, true)"
+            >
+              {{ report.reason === 'not_available' ? 'Hide the item' : 'Use this price' }}
+            </button>
+          }
+          <button type="button" class="link" [disabled]="busy()" (click)="resolve(report, false)">
+            Dismiss
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <p>No reports waiting.</p>
+    }
+  } @else if (reports.error()) {
+    <p class="error" role="alert">Reports did not load. Reload the page to try again.</p>
+  } @else {
+    <p role="status">Loading…</p>
+  }
+
+  <h2>Requests from shop owners</h2>
+  @if (requests.hasValue()) {
+    @for (request of requests.value(); track request.id) {
+      <article class="panel">
+        <p>
+          <strong
+            >{{ request.kind === 'removal' ? 'Remove' : 'Correct' }}:
+            {{ request.shop_name }}</strong
+          >, received {{ i18n.date(request.created_at.slice(0, 10)) }}
+        </p>
+        <p class="message">{{ request.message }}</p>
+        <p>Contact: {{ request.contact }}</p>
+        <button type="button" class="button" [disabled]="busy()" (click)="handled(request)">
+          Mark as handled
+        </button>
+      </article>
+    } @empty {
+      <p>No requests waiting.</p>
+    }
+  } @else if (requests.error()) {
+    <p class="error" role="alert">Requests did not load. Reload the page to try again.</p>
+  } @else {
+    <p role="status">Loading…</p>
+  }
+</main>

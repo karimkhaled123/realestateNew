@@ -1,0 +1,7 @@
+{
+  "title": "التواصل وأصحاب المتاجر",
+  "sections": [
+    {"heading": "من يدير {site}", "paragraphs": ["الاسم: {operator_name}", "العنوان: {operator_address}", "البريد الإلكتروني: {operator_email}", "الهاتف: {operator_phone}", "رقم السجل التجاري: {operator_register_number}", "الرقم الضريبي: {operator_tax_number}"]},
+    {"heading": "تصحيح بيانات متجرك أو إزالته", "paragraphs": ["إذا كنت تملك أو تدير متجراً مدرجاً هنا، استخدم النموذج لتصحيح بياناته أو لطلب إزالته. عند إزالة متجر نُخفيه ونتوقف عن قراءة أسعاره."]}
+  ]
+}
